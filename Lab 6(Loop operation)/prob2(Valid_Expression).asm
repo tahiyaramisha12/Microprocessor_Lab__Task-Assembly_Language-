@@ -1,0 +1,136 @@
+INCLUDE 'EMU8086.INC'
+.MODEL SMALL
+.STACK 100H
+.DATA
+    STACK_ARRAY DB 100 DUP (?)   
+    STACK_TOP   DW 0              
+    MSG1        DB 0DH,0AH,"ENTER AN ALGEBRAIC EXPRESSION:",0DH,0AH,"$"
+    MSG2        DB 0DH,0AH,"BRACKET MISMATCH. BEGIN AGAIN!",0DH,0AH,"$"
+    MSG3        DB 0DH,0AH,"EXPRESSION IS CORRECT.",0DH,0AH,"$"
+    MSG4        DB 0DH,0AH,"TOO MANY LEFT BRACKETS. BEGIN AGAIN!",0DH,0AH,"$"
+    MSG5        DB "TYPE Y IF YOU WANT TO CONTINUE: $"
+    
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+    
+START_PROGRAM:
+    MOV AH, 9
+    LEA DX, MSG1
+    INT 21H
+    
+    MOV STACK_TOP, 0
+    
+    CALL CheckBrackets
+    
+    MOV AH, 9
+    LEA DX, MSG5
+    INT 21H
+    
+    MOV AH, 1
+    INT 21H
+    
+    CMP AL, 'Y'
+    JE START_PROGRAM
+    CMP AL, 'y'
+    JE START_PROGRAM
+    
+    MOV AH, 4CH
+    INT 21H
+MAIN ENDP
+
+CheckBrackets PROC
+    PUSH AX
+    PUSH BX
+    PUSH CX
+    PUSH DX
+    PUSH SI
+    
+READ_CHAR:
+    MOV AH, 1
+    INT 21H
+    
+    CMP AL, 13
+    JE CHECK_STACK_EMPTY
+    
+    CMP AL, '('
+    JE PUSH_BRACKET
+    CMP AL, '['
+    JE PUSH_BRACKET
+    CMP AL, '{'
+    JE PUSH_BRACKET
+    
+    CMP AL, ')'
+    JE POP_AND_MATCH
+    CMP AL, ']'
+    JE POP_AND_MATCH
+    CMP AL, '}'
+    JE POP_AND_MATCH
+    
+    JMP READ_CHAR
+    
+PUSH_BRACKET:
+    MOV SI, STACK_TOP
+    MOV STACK_ARRAY[SI], AL
+    INC STACK_TOP
+    JMP READ_CHAR
+    
+POP_AND_MATCH:
+    CMP STACK_TOP, 0
+    JE MISMATCH_ERROR
+    
+    DEC STACK_TOP
+    MOV SI, STACK_TOP
+    MOV BL, STACK_ARRAY[SI]
+    
+    CMP AL, ')'
+    JNE CHECK_SQUARE
+    CMP BL, '('
+    JNE MISMATCH_ERROR
+    JMP READ_CHAR
+    
+CHECK_SQUARE:
+    CMP AL, ']'
+    JNE CHECK_CURLY
+    CMP BL, '['
+    JNE MISMATCH_ERROR
+    JMP READ_CHAR
+    
+CHECK_CURLY:
+    CMP AL, '}'
+    JNE READ_CHAR
+    CMP BL, '{'
+    JNE MISMATCH_ERROR
+    JMP READ_CHAR
+    
+CHECK_STACK_EMPTY:
+    CMP STACK_TOP, 0
+    JNE TOO_MANY_LEFT
+    
+    MOV AH, 9
+    LEA DX, MSG3
+    INT 21H
+    JMP EXIT_CHECK
+    
+MISMATCH_ERROR:
+    MOV AH, 9
+    LEA DX, MSG2
+    INT 21H
+    JMP EXIT_CHECK
+    
+TOO_MANY_LEFT:
+    MOV AH, 9
+    LEA DX, MSG4
+    INT 21H
+    
+EXIT_CHECK:
+    POP SI
+    POP DX
+    POP CX
+    POP BX
+    POP AX
+    RET
+CheckBrackets ENDP
+
+END MAIN

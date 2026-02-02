@@ -1,0 +1,95 @@
+INCLUDE 'EMU8086.INC'
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+    BIN     DW 0
+    COUNT   DW 0
+    MASK    DW 0
+    MSG1    DB "Enter binary number: $"
+    MSG2    DB 0DH,0AH,"Binary output: $"
+
+.CODE
+MAIN PROC
+    MOV AX, @DATA
+    MOV DS, AX
+
+    MOV AH, 9
+    LEA DX, MSG1
+    INT 21H
+
+    MOV BIN, 0
+    MOV COUNT, 0
+
+READ_BIN:
+    MOV AH, 1
+    INT 21H
+
+    CMP AL, 13
+    JE DONE_READ
+
+    SUB AL, '0'
+    SHL BIN, 1
+    ADD BIN, AX
+    INC COUNT
+    JMP READ_BIN   
+
+DONE_READ:
+
+    MOV AX, 1
+    MOV CX, COUNT
+    DEC CX
+
+MAKE_MASK:
+    CMP CX, 0
+    JE MASK_DONE
+    SHL AX, 1
+    DEC CX
+    JMP MAKE_MASK     
+
+MASK_DONE:
+    MOV MASK, AX
+
+SKIP_ZERO:
+    MOV AX, BIN
+    AND AX, MASK
+    CMP AX, 0
+    JNE PRINT_START
+    SHR MASK, 1
+    DEC COUNT
+    JMP SKIP_ZERO
+
+PRINT_START:
+    MOV AH, 9
+    LEA DX, MSG2
+    INT 21H
+
+PRINT_LOOP:
+    CMP COUNT, 0
+    JE EXIT
+
+    MOV AX, BIN
+    AND AX, MASK
+    CMP AX, 0
+    JE PRINT_0
+
+    MOV DL, '1'
+    JMP PRINT_BIT
+
+PRINT_0:
+    MOV DL, '0'
+
+PRINT_BIT:
+    MOV AH, 2
+    INT 21H
+
+    SHR MASK, 1
+    DEC COUNT
+    JMP PRINT_LOOP
+
+EXIT:
+    MOV AH, 4CH
+    INT 21H
+
+MAIN ENDP
+END MAIN

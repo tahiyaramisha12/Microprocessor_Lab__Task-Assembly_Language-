@@ -1,0 +1,230 @@
+INCLUDE 'EMU8086.INC'
+.MODEL SMALL
+.STACK 100H
+.DATA
+    N DB ?          
+    MSG1 DB "Enter the value of n: $"
+    STAR DB "*$"
+    SPACE DB " $"
+.CODE
+MAIN:
+    MOV AX, @DATA
+    MOV DS, AX
+
+    MOV AH, 9
+    LEA DX, MSG1
+    INT 21H
+    MOV AH, 1
+    INT 21H
+    SUB AL, '0'
+    MOV N, AL
+
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+
+    MOV CL, 1       
+PATTERN1_ROW:
+    MOV AL, N
+    SUB AL, CL
+    MOV CH, AL      
+
+PATTERN1_SPACE:
+    CMP CH, 0
+    JE PATTERN1_STAR
+    MOV AH, 9
+    LEA DX, SPACE
+    INT 21H
+    DEC CH
+    JMP PATTERN1_SPACE
+
+PATTERN1_STAR:
+    MOV BL, CL
+PATTERN1_STAR_LOOP:
+    CMP BL, 0
+    JE PATTERN1_NEXT_ROW
+    MOV AH, 9
+    LEA DX, STAR
+    INT 21H
+    DEC BL
+    CMP BL, 0
+    JE PATTERN1_NEXT_ROW
+    MOV AH, 9
+    LEA DX, SPACE
+    INT 21H
+    JMP PATTERN1_STAR_LOOP
+
+PATTERN1_NEXT_ROW:
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+
+    INC CL
+    MOV AL, N
+    CMP CL, AL
+    JLE PATTERN1_ROW
+
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+    
+MOV CL, 1           
+PATTERN2_ROW:
+    MOV AL, CL
+    DEC AL            
+    MOV CH, AL
+PATTERN2_SPACE:
+    CMP CH, 0
+    JE PATTERN2_STAR
+    MOV AH, 9
+    LEA DX, SPACE
+    INT 21H
+    DEC CH
+    JMP PATTERN2_SPACE
+
+PATTERN2_STAR:
+    MOV AL, N
+    SUB AL, CL
+    INC AL
+    MOV BL, AL         
+
+PATTERN2_STAR_LOOP:
+    CMP BL, 0
+    JE PATTERN2_NEXT_ROW
+    MOV AH, 9
+    LEA DX, STAR
+    INT 21H
+    DEC BL
+    CMP BL, 0
+    JE PATTERN2_NEXT_ROW
+    MOV AH, 9
+    LEA DX, SPACE
+    INT 21H
+    JMP PATTERN2_STAR_LOOP
+
+PATTERN2_NEXT_ROW:
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+
+    INC CL
+    MOV AL, N
+    CMP CL, AL
+    JLE PATTERN2_ROW
+    
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+
+
+    MOV CL, 1      
+PATTERN3_ROW:
+    MOV AL, N
+    SUB AL, CL
+    MOV CH, AL    
+
+PATTERN3_SPACE:
+    CMP CH, 0
+    JE PATTERN3_STAR
+    MOV AH, 9
+    LEA DX, SPACE
+    INT 21H
+    DEC CH
+    JMP PATTERN3_SPACE
+
+PATTERN3_STAR:
+    MOV BL, CL
+PATTERN3_STAR_LOOP:
+    CMP BL, 0
+    JE PATTERN3_NEXT_ROW
+    MOV AH, 9
+    LEA DX, STAR
+    INT 21H
+    DEC BL
+    CMP BL, 0
+    JE PATTERN3_NEXT_ROW
+    MOV AH, 9
+    LEA DX, STAR
+    INT 21H
+    JMP PATTERN3_STAR_LOOP
+
+PATTERN3_NEXT_ROW:
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+
+    INC CL
+    MOV AL, N
+    CMP CL, AL
+    JLE PATTERN3_ROW
+
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+
+    MOV CL, N 
+PATTERN4_ROW:
+    MOV AL, CL
+    MOV BL, AL
+    SHL BL, 1      
+    DEC BL          
+
+    MOV AL, N
+    SUB AL, CL
+    MOV CH, AL 
+
+PATTERN4_SPACE:
+    CMP CH, 0
+    JE PATTERN4_STAR
+    MOV AH, 9
+    LEA DX, SPACE
+    INT 21H
+    DEC CH
+    JMP PATTERN4_SPACE
+
+PATTERN4_STAR:
+    CMP BL, 0
+    JE PATTERN4_NEXT_ROW
+    MOV AH, 9
+    LEA DX, STAR
+    INT 21H
+    DEC BL
+    JMP PATTERN4_STAR
+
+PATTERN4_NEXT_ROW:
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H
+
+    DEC CL
+    CMP CL, 0
+    JG PATTERN4_ROW  
+
+    MOV AH, 2
+    MOV DL, 0AH
+    INT 21H
+    MOV DL, 0DH
+    INT 21H 
+    
+    MOV CL, N 
+    
+
+    MOV AH, 4CH
+    INT 21H
+END MAIN
